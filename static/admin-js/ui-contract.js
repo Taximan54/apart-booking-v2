@@ -80,6 +80,7 @@ async function loadContractForEditor() {
 }
 
 async function saveContract() {
+  if (!hasPermission('contract.templates')) { showToast('Нет права редактировать договор', 'err'); return; }
   const text = document.getElementById('contractEditor').value;
   try {
     await apiPost('/api/contract-template', { text });
@@ -90,6 +91,7 @@ async function saveContract() {
 }
 
 async function resetContract() {
+  if (!hasPermission('contract.templates')) { showToast('Нет права редактировать договор', 'err'); return; }
   if(!confirm('Сбросить договор к стандартному шаблону?')) return;
   try {
     const r = await fetch('/static/contract_template.txt');
@@ -154,6 +156,7 @@ function alignSelectionCenter() { _wrapLinesWithTag('[[CENTER]]', '[[/CENTER]]')
 function alignSelectionRight()  { _wrapLinesWithTag('[[RIGHT]]', '[[/RIGHT]]'); }
 
 async function previewContract() {
+  if (!hasPermission('contract.templates')) { showToast('Нет права редактировать договор', 'err'); return; }
   const text = document.getElementById('contractEditor').value;
   const btn = document.getElementById('btnPreviewContract');
   if (btn) { btn.textContent = 'Генерируем...'; btn.disabled = true; }
@@ -213,6 +216,7 @@ async function loadContractSettings() {
 }
 
 async function saveContractSettings() {
+  if (!hasPermission('contract.templates')) { showToast('Нет права редактировать данные договора', 'err'); return; }
   try {
     await apiPost('/api/admin/contract-settings', {
       landlord_name: document.getElementById('csLandlord').value.trim(),

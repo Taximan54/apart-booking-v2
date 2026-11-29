@@ -93,6 +93,7 @@ function renderBookingsTable(list) {
     tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:48px;color:var(--text-muted)">Нет бронирований</td></tr>';
     return;
   }
+  const canDelete = isOwner();   // удалять брони может только владелец
   const sorted = [...list].sort((a,b) => new Date(b.check_in)-new Date(a.check_in));
   tbody.innerHTML = sorted.map((b,i) => `
     <tr onclick="openBookingModal(${encodeBooking(b)})" style="cursor:pointer">
@@ -108,13 +109,14 @@ function renderBookingsTable(list) {
       <td data-label="Статус">${statusBadge(b.status)}</td>
       <td data-label="" style="white-space:nowrap">
         <button class="btn btn-ghost btn-icon" onclick="event.stopPropagation();openBookingModal(${encodeBooking(b)})">›</button>
-        <button class="btn btn-ghost btn-icon" title="Удалить" onclick="event.stopPropagation();deleteBookingRow('${b.username || b.id}','${(b.guest_name||'').replace(/'/g,"\\'")}')">🗑</button>
+        ${canDelete ? `<button class="btn btn-ghost btn-icon" title="Удалить" onclick="event.stopPropagation();deleteBookingRow('${b.username || b.id}','${(b.guest_name||'').replace(/'/g,"\\'")}')">🗑</button>` : ''}
       </td>
     </tr>
   `).join('');
 }
 
 async function deleteBookingRow(ref, guestName) {
+  if (!isOwner()) { showToast('Удалять брони может только владелец', 'err'); return; }
   if (!confirm(`Удалить бронь «${guestName}» (${ref}) безвозвратно?\n\nБудут удалены сама бронь, договор, фото паспорта — восстановить будет нельзя.`)) return;
   try {
     await apiDelete(`/api/bookings/${ref}`);
@@ -136,6 +138,14 @@ function openBookingModal(encoded) {
   try { b = JSON.parse(decodeURIComponent(atob(encoded))); }
   catch(e) { return; }
   selectedBookingId = b.id;
+
+  // Права текущего пользователя (для скрытия кнопок)
+  const canPay = hasPermission('payments');
+  const canCancel = hasPermission('bookings.cancel');
+  const canContracts = hasPermission('contracts.pdf');
+  const canDelete = isOwner();
+  const canPassports = hasPermission('passports.view');
+
   document.getElementById('modalGuestName').textContent = b.guest_name;
   const detailRows = [
     ['ID брони', b.id||'—'],
@@ -156,24 +166,34 @@ function openBookingModal(encoded) {
     ['Оплата', b.payment_method||'—'],
     ['Статус', statusBadge(b.status)],
     ['Пожелания', b.notes||'—'],
-    ['Фото паспорта', photoSlots.length
+    ['Фото паспорта', (photoSlots.length && canPassports)
       ? photoSlots.map(slot => `<button class="btn btn-ghost btn-sm" onclick="viewPassportPhoto('${b.username||b.id}','${slot}')">${SLOT_LABELS[slot]}</button>`).join(' ')
       : '—'],
   );
   document.getElementById('modalDetails').innerHTML = detailRows
     .map(([l,v]) => `<div class="mbd-box${['ID брони','Email','Пожелания','Фото паспорта','Промокод'].includes(l) ? ' mbd-wide' : ''}"><div class="mbd-label">${l}</div><div class="mbd-val">${v}</div></div>`).join('');
 
-  // Показываем кнопки в зависимости от статуса
+  // Показываем кнопки в зависимости от статуса и прав
   const s = b.status;
   const btnConfirm = document.getElementById('btnConfirm');
   const btnFullPay = document.getElementById('btnFullPay');
-  btnConfirm.style.display = (s === 'waiting_payment' || s === 'payment_pending') ? '' : 'none';
-  btnFullPay.style.display = (s === 'confirmed') ? '' : 'none';
+  btnConfirm.style.display = ((s === 'waiting_payment' || s === 'payment_pending') && canPay) ? '' : 'none';
+  btnFullPay.style.display = (s === 'confirmed' && canPay) ? '' : 'none';
 
-  // Кнопки подписанных документов — только если договор реально подписан
+  // Кнопка «Скопировать ссылку на подписание» — только с правом contracts.pdf
+  const btnCopy = document.getElementById('btnCopySignLink');
+  if (btnCopy) btnCopy.style.display = canContracts ? '' : 'none';
+
+  // Кнопки подписанных документов — только если договор реально подписан и есть право
   const signed = !!b.signed_at;
-  document.getElementById('btnContractPdf').style.display = signed ? '' : 'none';
-  document.getElementById('btnConsentPdf').style.display = signed ? '' : 'none';
+  document.getElementById('btnContractPdf').style.display = (signed && canContracts) ? '' : 'none';
+  document.getElementById('btnConsentPdf').style.display = (signed && canContracts) ? '' : 'none';
+
+  // Отмена и удаление — по правам. У кнопок нет id — ищем по onclick.
+  const cancelBtn = document.querySelector('#modalBtns [onclick="cancelBooking()"]');
+  if (cancelBtn) cancelBtn.style.display = canCancel ? '' : 'none';
+  const deleteBtn = document.querySelector('#modalBtns [onclick="deleteBookingConfirm()"]');
+  if (deleteBtn) deleteBtn.style.display = canDelete ? '' : 'none';
 
   document.getElementById('bookingModal').classList.add('open');
 }
@@ -196,6 +216,7 @@ async function downloadSignedPdf(docType) {
 }
 
 async function deleteBookingConfirm() {
+  if (!isOwner()) { showToast('Удалять брони может только владелец', 'err'); return; }
   if (!selectedBookingId) return;
   const b = allBookings.find(x => x.id == selectedBookingId || x.username == selectedBookingId);
   const ref = b ? (b.username || b.id) : selectedBookingId;
@@ -250,6 +271,7 @@ async function copySignLinkForSelected() {
 }
 
 async function confirmBooking() {
+  if (!hasPermission('payments')) { showToast('Нет права подтверждать оплату', 'err'); return; }
   if (!selectedBookingId) return;
   const btn = document.getElementById('btnConfirm');
   if(btn) { btn.textContent = 'Подтверждаем...'; btn.disabled = true; }
@@ -270,6 +292,7 @@ async function confirmBooking() {
 }
 
 async function fullPaymentBooking() {
+  if (!hasPermission('payments')) { showToast('Нет права подтверждать оплату', 'err'); return; }
   if (!selectedBookingId) return;
   const btn = document.getElementById('btnFullPay');
   if(btn) { btn.textContent = 'Отправляем...'; btn.disabled = true; }
@@ -290,6 +313,7 @@ async function fullPaymentBooking() {
 }
 
 async function cancelBooking() {
+  if (!hasPermission('bookings.cancel')) { showToast('Нет права отменять брони', 'err'); return; }
   if (!selectedBookingId) return;
   try {
     const b = allBookings.find(x => x.id == selectedBookingId || x.username == selectedBookingId);
@@ -590,4 +614,3 @@ async function changePwd() {
     showToast('Не удалось сменить пароль — проверьте текущий пароль', 'err');
   }
 }
-
