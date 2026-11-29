@@ -158,6 +158,7 @@ function renderAmenitiesEditor() {
 }
 
 async function saveAmenities() {
+  if (!hasPermission('site.settings')) { showToast('Нет права менять удобства', 'err'); return; }
   const icons = document.querySelectorAll('.amenity-icon-input');
   const names = document.querySelectorAll('.amenity-name-input');
   const collected = [];
@@ -199,6 +200,7 @@ function renderLocationPointsEditor() {
 }
 
 async function saveLocationPoints() {
+  if (!hasPermission('site.settings')) { showToast('Нет права менять расположение', 'err'); return; }
   const icons = document.querySelectorAll('.locpoint-icon-input');
   const names = document.querySelectorAll('.locpoint-name-input');
   const dists = document.querySelectorAll('.locpoint-dist-input');
@@ -509,6 +511,7 @@ const PHOTO_UPLOAD_CONFIG = {
 };
 
 async function uploadSettingsPhoto(type) {
+  if (!hasPermission('site.content')) { showToast('Нет права загружать фото', 'err'); return; }
   const cfg = PHOTO_UPLOAD_CONFIG[type];
   if (!cfg) return;
   const fileInput = document.getElementById(cfg.fileInputId);
@@ -546,6 +549,7 @@ async function uploadSettingsPhoto(type) {
 }
 
 async function saveSiteSettings() {
+  if (!hasPermission('site.settings')) { showToast('Нет права менять настройки сайта', 'err'); return; }
   const payload = {
     map_url:     document.getElementById('settingsMapUrl').value.trim(),
     map_service: document.getElementById('settingsMapService').value,
@@ -561,6 +565,7 @@ async function saveSiteSettings() {
 }
 
 async function saveDesignSettings() {
+  if (!hasPermission('site.settings')) { showToast('Нет права менять оформление', 'err'); return; }
   const collectedNavLabels = {};
   NAV_LABEL_KEYS.forEach(item => {
     const el = document.getElementById(`navLabel-input-${item.key}`);
@@ -610,6 +615,7 @@ async function loadCheckinMemo() {
 }
 
 async function saveCheckinMemo() {
+  if (!hasPermission('site.content')) { showToast('Нет права менять памятку', 'err'); return; }
   const text = document.getElementById('checkinEditor').value;
   try {
     await apiPost('/api/checkin-memo', { text });
@@ -668,6 +674,7 @@ function selectPhotoBands(v) { selectedPhotoBands = !!v; renderSiteStylePicker()
 // Оформление админки одно на все объекты и лежит в настройках основного объекта (№1), поэтому читаем и пишем их с X-Property-Id: 1.
 function currentAdminUi() { return window.CP_ADMIN_UI || selectedAdminUi; }
 async function setAdminUi(v) {
+  if (!hasPermission('site.settings')) { showToast('Нет права менять оформление админки', 'err'); return; }
   try {
     const cur = await apiGet('/api/site-settings', {'X-Property-Id': '1'});   // свежие настройки основного объекта, меняем только одно поле
     cur.admin_ui = v;
@@ -706,6 +713,7 @@ async function loadPaymentConfirm() {
 }
 
 async function savePaymentConfirm() {
+  if (!isOwner()) { showToast('Время автоотмены — только для владельца', 'err'); return; }
   const el = document.getElementById('payConfirmHours');
   // пока число не загрузилось с сервера и не менялось вручную, не сохраняем: иначе значение по умолчанию затрёт настроенное
   if (el.dataset.loaded !== '1' && el.dataset.dirty !== '1') return;

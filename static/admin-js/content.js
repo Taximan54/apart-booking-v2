@@ -15,6 +15,7 @@ async function loadContacts() {
 }
 
 async function saveContacts() {
+  if (!hasPermission('brand.edit')) { showToast('Нет права менять контакты', 'err'); return; }
   const payload = {
     phone:    document.getElementById('contactsPhone').value.trim(),
     email:    document.getElementById('contactsEmail').value.trim(),
@@ -53,6 +54,7 @@ async function loadPaymentSettings() {
 }
 
 async function savePaymentSettings() {
+  if (!hasPermission('payment.settings')) { showToast('Нет права менять реквизиты оплаты', 'err'); return; }
   const payload = {
     sbp_link:  document.getElementById('paySbpLink').value.trim(),
     sbp_phone: document.getElementById('paySbpPhone').value.trim(),
@@ -66,6 +68,7 @@ async function savePaymentSettings() {
 }
 
 async function uploadPaymentQr(input) {
+  if (!hasPermission('payment.settings')) { showToast('Нет права менять QR-код оплаты', 'err'); return; }
   const file = input.files[0];
   if (!file) return;
   const formData = new FormData();
@@ -86,6 +89,7 @@ async function uploadPaymentQr(input) {
 }
 
 async function deletePaymentQr() {
+  if (!hasPermission('payment.settings')) { showToast('Нет права менять QR-код оплаты', 'err'); return; }
   try {
     await fetch(`${API_BASE}/api/payment-qr`, {
       method: 'DELETE',
@@ -173,6 +177,7 @@ function cancelPlaceForm() {
 }
 
 async function uploadPlacePhoto() {
+  if (!hasPermission('site.content')) { showToast('Нет права загружать фото', 'err'); return; }
   const file = document.getElementById('placePhotoFile').files[0];
   if(!file) return;
   if(file.size > 10 * 1024 * 1024) { showToast('Файл слишком большой (макс. 10 МБ)', 'err'); return; }
@@ -197,6 +202,7 @@ async function uploadPlacePhoto() {
 }
 
 async function savePlace() {
+  if (!hasPermission('site.content')) { showToast('Нет права менять места', 'err'); return; }
   const id = document.getElementById('placeEditId').value;
   const payload = {
     name:        document.getElementById('placeName').value.trim(),
@@ -218,6 +224,7 @@ async function savePlace() {
 }
 
 async function togglePlaceVisibility(id, visible) {
+  if (!hasPermission('site.content')) { showToast('Нет права менять места', 'err'); return; }
   const p = allPlacesAdmin.find(x => x.id === id);
   if(!p) return;
   try {
@@ -228,6 +235,7 @@ async function togglePlaceVisibility(id, visible) {
 }
 
 async function deletePlace(id) {
+  if (!hasPermission('site.content')) { showToast('Нет права удалять места', 'err'); return; }
   if(!confirm('Удалить это место?')) return;
   try {
     await fetch(`${API_BASE}/api/places/${id}`, {
@@ -318,6 +326,7 @@ function cancelDiscountForm() {
 }
 
 async function uploadDiscountPhoto(variant) {
+  if (!hasPermission('site.content')) { showToast('Нет права загружать фото', 'err'); return; }
   const isMobile = variant === 'mobile';
   const fileInputId = isMobile ? 'discountPhotoMobileFile' : 'discountPhotoFile';
   const valueId      = isMobile ? 'discountPhotoMobileValue' : 'discountPhotoValue';
@@ -347,6 +356,7 @@ async function uploadDiscountPhoto(variant) {
 }
 
 async function saveDiscount() {
+  if (!hasPermission('site.content')) { showToast('Нет права менять акции', 'err'); return; }
   const id = document.getElementById('discountEditId').value;
   const payload = {
     name:        document.getElementById('discountName').value.trim(),
@@ -367,6 +377,7 @@ async function saveDiscount() {
 }
 
 async function toggleDiscountVisibility(id, visible) {
+  if (!hasPermission('site.content')) { showToast('Нет права менять акции', 'err'); return; }
   const d = allDiscountsAdmin.find(x => x.id === id);
   if(!d) return;
   try {
@@ -377,6 +388,7 @@ async function toggleDiscountVisibility(id, visible) {
 }
 
 async function deleteDiscount(id) {
+  if (!hasPermission('site.content')) { showToast('Нет права удалять акции', 'err'); return; }
   if(!confirm('Удалить эту акцию?')) return;
   try {
     await fetch(`${API_BASE}/api/discounts/${id}`, {
@@ -473,6 +485,7 @@ async function mediaSaveField(kind, id, field, filename) {
 }
 
 async function mediaItemFileChosen() {
+  if (!hasPermission('site.content')) { showToast('Нет права загружать фото', 'err'); return; }
   const f = document.getElementById('mediaItemFile');
   const file = f.files[0];
   const pend = mediaPending;
@@ -505,6 +518,7 @@ async function mediaItemFileChosen() {
 }
 
 async function mediaRemove(kind, id, field) {
+  if (!hasPermission('site.content')) { showToast('Нет права менять фото', 'err'); return; }
   if(!confirm('Убрать это фото?')) return;
   try {
     await mediaSaveField(kind, id, field, '');
@@ -536,6 +550,7 @@ async function loadLandlord() {
 }
 
 async function saveLandlord() {
+  if (!hasPermission('brand.edit')) { showToast('Нет права менять данные арендодателя', 'err'); return; }
   try {
     const d = await apiPost('/api/landlord', {
       brand_name: document.getElementById('landlordBrand').value.trim(),
@@ -617,6 +632,7 @@ function cancelReviewForm() {
 }
 
 async function saveReview() {
+  if (!hasPermission('site.content')) { showToast('Нет права менять отзывы', 'err'); return; }
   const id      = document.getElementById('reviewEditId').value;
   const author  = document.getElementById('reviewAuthor').value.trim();
   const text    = document.getElementById('reviewText').value.trim();
@@ -639,6 +655,7 @@ async function saveReview() {
 }
 
 async function toggleReviewVisibility(id, visible) {
+  if (!hasPermission('site.content')) { showToast('Нет права менять отзывы', 'err'); return; }
   const r = allReviewsAdmin.find(x => x.id === id);
   if (!r) return;
   try {
@@ -651,6 +668,7 @@ async function toggleReviewVisibility(id, visible) {
 }
 
 async function deleteReview(id) {
+  if (!hasPermission('site.content')) { showToast('Нет права удалять отзывы', 'err'); return; }
   if (!confirm('Удалить отзыв?')) return;
   try {
     await fetch(`${API_BASE}/api/reviews/${id}`, {
@@ -673,9 +691,9 @@ async function loadHouseRules() {
   } catch(e) { document.getElementById('houseRulesEditor').value = 'Ошибка загрузки'; }
 }
 async function saveHouseRules() {
+  if (!hasPermission('site.content')) { showToast('Нет права менять правила', 'err'); return; }
   try {
     await apiPost('/api/house-rules', {text: document.getElementById('houseRulesEditor').value});
     showToast('Правила проживания сохранены', 'gold');
   } catch(e) { showToast('Ошибка сохранения', 'err'); }
 }
-

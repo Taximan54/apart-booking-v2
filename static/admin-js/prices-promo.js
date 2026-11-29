@@ -184,6 +184,7 @@ function askReviewDecision(ref, opts) {
 }
 
 async function chooseReviewDecision(ref) {
+  if (!isOwner()) { showToast('Письма после выезда — только для владельца', 'err'); return; }
   const decision = await askReviewDecision(ref, {});
   if (!decision) return;
   try {
@@ -196,6 +197,7 @@ async function chooseReviewDecision(ref) {
 }
 
 async function markDepositReturned(ref) {
+  if (!isOwner()) { showToast('Возврат депозита — только для владельца', 'err'); return; }
   const b = (allBookings || []).find(x => String(x.username || x.id) === String(ref));
   let decision = null;
   if (b && needsReviewDecision(b)) {
@@ -286,6 +288,7 @@ function addHolidayPeriod() {
 }
 
 async function removeHolidayPeriod(idx) {
+  if (!hasPermission('prices.edit')) { showToast('Нет права менять цены', 'err'); return; }
   collectHolidayPeriodsFromForm();
   config.holiday_periods.splice(idx, 1);
   if (config.holiday_periods.length === 0) config.holiday_periods.push({start:'',end:'',price:'',label:''});
@@ -345,6 +348,7 @@ function buildFullPricesPayload() {
 }
 
 async function saveHolidayPeriods() {
+  if (!hasPermission('prices.edit')) { showToast('Нет права менять цены', 'err'); return; }
   const payload = buildFullPricesPayload();
   try {
     await apiPost('/api/prices', payload);
@@ -356,6 +360,7 @@ async function saveHolidayPeriods() {
 }
 
 async function savePrices() {
+  if (!hasPermission('prices.edit')) { showToast('Нет права менять цены', 'err'); return; }
   const payload = buildFullPricesPayload();
   try {
     await apiPost('/api/prices', payload);
@@ -403,6 +408,7 @@ function addPromoRow(code = '', percent = '') {
 }
 
 async function savePromoCodes() {
+  if (!hasPermission('prices.edit')) { showToast('Нет права менять промокоды', 'err'); return; }
   const rows = document.querySelectorAll('#promoTableBody tr');
   const codes = {};
   rows.forEach(tr => {
@@ -432,6 +438,7 @@ async function loadDoorCode() {
 }
 
 async function saveCode() {
+  if (!isOwner()) { showToast('Код замка может менять только владелец', 'err'); return; }
   const code = document.getElementById('newCode').value.trim();
   if (!code) return showToast('Введите код', 'err');
   try {
@@ -462,6 +469,7 @@ async function loadTimezone() {
 }
 
 async function saveTimezone() {
+  if (!hasPermission('site.settings')) { showToast('Нет права менять настройки сайта', 'err'); return; }
   const offset = parseInt(document.getElementById('timezoneOffset').value, 10);
   const checklistTime = document.getElementById('notifyChecklistTime').value || '10:00';
   const reviewTime = document.getElementById('notifyReviewTime').value || '14:00';
@@ -491,6 +499,7 @@ async function loadDesc() {
 }
 
 async function saveDesc() {
+  if (!hasPermission('site.content')) { showToast('Нет права менять описание', 'err'); return; }
   const desc = document.getElementById('aptDesc').value;
   try {
     await apiPost('/api/description', { text: desc });
@@ -502,6 +511,7 @@ async function saveDesc() {
 
 // BLOCKED DATES — реальные записи в БД (см. /api/blocked-dates, /api/unblock-dates)
 async function blockDates() {
+  if (!hasPermission('dates.block')) { showToast('Нет права блокировать даты', 'err'); return; }
   if (!adminSelStart) return showToast('Выберите даты', 'err');
   const end = adminSelEnd || adminSelStart;
   const dates = [];
@@ -521,6 +531,7 @@ async function blockDates() {
 }
 
 async function unblockDates() {
+  if (!hasPermission('dates.block')) { showToast('Нет права разблокировать даты', 'err'); return; }
   if (!adminSelStart) return showToast('Выберите даты', 'err');
   const end = adminSelEnd || adminSelStart;
 
@@ -552,6 +563,7 @@ async function loadReviewPromo() {
 }
 
 async function saveReviewPromo() {
+  if (!isOwner()) { showToast('Письма после выезда — только для владельца', 'err'); return false; }
   const percent = parseInt(document.getElementById('reviewPercent').value, 10);
   if (isNaN(percent) || percent < 0 || percent > 90) { showToast('Скидка должна быть от 0 до 90%', 'err'); return false; }
   try {
@@ -578,6 +590,7 @@ function resetReviewPromo() {
 }
 
 async function sendReviewTest() {
+  if (!isOwner()) { showToast('Пробное письмо — только для владельца', 'err'); return; }
   const btn = document.getElementById('reviewTestBtn');
   btn.disabled = true;
   try {
@@ -620,6 +633,7 @@ function onPromoSendCodeChange() {
 }
 
 async function sendPromoToGuest() {
+  if (!isOwner()) { showToast('Отправка промокодов — только для владельца', 'err'); return; }
   const email = document.getElementById('promoSendEmail').value.trim();
   if (!email || !email.includes('@')) { showToast('Укажите email получателя', 'err'); return; }
   const code = document.getElementById('promoSendCode').value;
