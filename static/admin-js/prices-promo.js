@@ -556,7 +556,7 @@ async function loadReviewPromo() {
     reviewDefaults = { text: d.default_text || '', subject: d.default_subject || '' };
     document.getElementById('reviewPercent').value = d.percent;
     document.getElementById('reviewSubject').value = d.subject || '';
-    document.getElementById('reviewText').value = d.text || '';
+    document.getElementById('reviewPromoText').value = d.text || '';
     const sendPercent = document.getElementById('promoSendPercent');
     if (sendPercent && d.percent > 0) sendPercent.value = d.percent;
   } catch(e) {}
@@ -570,7 +570,7 @@ async function saveReviewPromo() {
     await apiPost('/api/admin/review-promo', {
       percent,
       subject: document.getElementById('reviewSubject').value.trim(),
-      text: document.getElementById('reviewText').value
+      text: document.getElementById('reviewPromoText').value
     });
     document.getElementById('reviewStatus').textContent = percent > 0
       ? `Сохранено. Следующим гостям после выезда уйдёт промокод со скидкой ${percent}%.`
@@ -585,7 +585,7 @@ async function saveReviewPromo() {
 
 function resetReviewPromo() {
   if (!confirm('Вернуть текст и тему письма по умолчанию? Изменения не сохранятся, пока вы не нажмёте «Сохранить».')) return;
-  document.getElementById('reviewText').value = reviewDefaults.text;
+  document.getElementById('reviewPromoText').value = reviewDefaults.text;
   document.getElementById('reviewSubject').value = reviewDefaults.subject;
 }
 
