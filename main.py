@@ -13,7 +13,7 @@ from core.scheduler import send_notifications
 from core.payment_timeout import expire_unpaid_loop
 from core.retention import retention_loop
 from core.monitoring import watchdog_loop
-from routers import pages, admin_auth, pricing, content, photos, contracts, bookings, signing_api, ical, properties, monitoring, chat, setup, admin_users
+from routers import pages, admin_auth, pricing, content, photos, contracts, bookings, signing_api, ical, properties, monitoring, chat, setup, admin_users, staff
 from services.booking_service import init_db
 from core.logger import get_logger
 import core.telegram_callbacks  # noqa: F401  (регистрирует обработчики кнопок Telegram на dp)
@@ -50,6 +50,7 @@ app.include_router(properties.router)
 app.include_router(monitoring.router)
 app.include_router(chat.router)
 app.include_router(setup.router)
+app.include_router(staff.router)   # экран «Сегодня» для горничной + учёт уборки
 
 # =====================================================
 # STARTUP / SHUTDOWN
@@ -95,7 +96,7 @@ async def shutdown():
 # Раньше весь код жил в main.py. Если где-то (например, в handlers/ или services/)
 # встречается `from main import имя`, оно по-прежнему работает: имя ищется в новых модулях.
 import importlib as _importlib
-_COMPAT_MODULES = ['core.runtime', 'core.models', 'core.constants', 'core.auth', 'core.mailer', 'core.contract_docs', 'core.signing', 'core.emails', 'core.ical', 'core.ical_sync', 'core.properties', 'core.data_store', 'core.db', 'routers.pages', 'routers.admin_auth', 'routers.pricing', 'routers.content', 'routers.photos', 'core.backup', 'core.passports', 'routers.contracts', 'routers.bookings', 'core.validators', 'routers.signing_api', 'core.telegram_callbacks', 'core.scheduler']
+_COMPAT_MODULES = ['core.runtime', 'core.models', 'core.constants', 'core.auth', 'core.mailer', 'core.contract_docs', 'core.signing', 'core.emails', 'core.ical', 'core.ical_sync', 'core.properties', 'core.data_store', 'core.db', 'routers.pages', 'routers.admin_auth', 'routers.pricing', 'routers.content', 'routers.photos', 'core.backup', 'core.passports', 'routers.contracts', 'routers.bookings', 'core.validators', 'routers.signing_api', 'core.telegram_callbacks', 'core.scheduler', 'routers.staff', 'core.staff_repo']
 def __getattr__(name):
     for _m in _COMPAT_MODULES:
         _mod = _importlib.import_module(_m)
