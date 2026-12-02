@@ -117,6 +117,22 @@ async def finish_cleaning_api(
     return {"ok": True, "cleaning": _clean_public(result)}
 
 
+@router.get("/api/admin/cleaning/{booking_id}")
+async def get_cleaning_info(
+    booking_id: int,
+    user=Depends(require_permission("bookings.view")),
+):
+    """Данные уборки для модалки брони в админке: времена и наличие фото."""
+    c = get_cleaning(booking_id)
+    if not c:
+        return {"booking_id": booking_id, "exists": False}
+    return {
+        "booking_id": booking_id,
+        "exists": True,
+        **_clean_public(c),
+    }
+
+
 @router.get("/api/admin/cleaning/{booking_id}/{slot}")
 async def get_cleaning_photo(
     booking_id: int,

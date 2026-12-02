@@ -173,6 +173,15 @@ function openBookingModal(encoded) {
   document.getElementById('modalDetails').innerHTML = detailRows
     .map(([l,v]) => `<div class="mbd-box${['ID брони','Email','Пожелания','Фото паспорта','Промокод'].includes(l) ? ' mbd-wide' : ''}"><div class="mbd-label">${l}</div><div class="mbd-val">${v}</div></div>`).join('');
 
+  // Блок «Уборка» — добавляем отдельной плашкой, если это выезд (check_out уже был или сегодня)
+  // (см. loadCleaningBlock — грузит данные асинхронно)
+  const cleaningBlock = document.createElement('div');
+  cleaningBlock.className = 'mbd-box mbd-wide';
+  cleaningBlock.id = 'modalCleaningBlock';
+  cleaningBlock.innerHTML = '<div class="mbd-label">Уборка</div><div class="mbd-val" id="modalCleaningVal">Загрузка...</div>';
+  document.getElementById('modalDetails').appendChild(cleaningBlock);
+  loadCleaningBlock(b);
+
   // Показываем кнопки в зависимости от статуса и прав
   const s = b.status;
   const btnConfirm = document.getElementById('btnConfirm');
@@ -196,6 +205,77 @@ function openBookingModal(encoded) {
   if (deleteBtn) deleteBtn.style.display = canDelete ? '' : 'none';
 
   document.getElementById('bookingModal').classList.add('open');
+}
+
+// ============ Блок «Уборка» в модалке ============
+function _fmtTimeOnly(isoStr) {
+  if (!isoStr) return '';
+  const m = String(isoStr).match(/\s(\d{2}:\d{2})/);
+  return m ? m[1] : isoStr;
+}
+
+function _parseDbTime(isoStr) {
+  if (!isoStr) return null;
+  try { return new Date(String(isoStr).replace(' ', 'T')); } catch(e) { return null; }
+}
+
+async function loadCleaningBlock(b) {
+  const valEl = document.getElementById('modalCleaningVal');
+  if (!valEl) return;
+  // Показываем блок только если это уже прошедший/сегодняшний выезд.
+  // Для будущих броней уборки ещё не может быть.
+  const today = new Date().toISOString().slice(0, 10);
+  if (!b.check_out || b.check_out > today) {
+    valEl.textContent = '— (уборка появится после выезда)';
+    return;
+  }
+  if (b.status === 'cancelled' || b.status === 'blocked') {
+    valEl.textContent = '—';
+    return;
+  }
+  try {
+    const data = await apiGet('/api/admin/cleaning/' + (b.id || ''));
+    if (!data.exists || (!data.started_at && !data.finished_at)) {
+      valEl.textContent = 'Не начата';
+      return;
+    }
+    let html = '';
+    if (data.started_at) {
+      html += 'Начато: ' + _fmtTimeOnly(data.started_at);
+      if (data.has_start_photo) {
+        html += ' <a href="#" onclick="viewCleaningPhoto(' + b.id + ',\'start\');return false" style="color:var(--gold);text-decoration:underline">фото</a>';
+      }
+    }
+    if (data.finished_at) {
+      if (html) html += '<br>';
+      html += 'Убрано: ' + _fmtTimeOnly(data.finished_at);
+      if (data.has_finish_photo) {
+        html += ' <a href="#" onclick="viewCleaningPhoto(' + b.id + ',\'finish\');return false" style="color:var(--gold);text-decoration:underline">фото</a>';
+      }
+      const start = _parseDbTime(data.started_at);
+      const finish = _parseDbTime(data.finished_at);
+      if (start && finish) {
+        const min = Math.round((finish - start) / 60000);
+        html += ' <span style="color:var(--text-muted);font-size:11px">(заняло ' + min + ' мин)</span>';
+      }
+    }
+    valEl.innerHTML = html;
+  } catch(e) {
+    valEl.textContent = '—';
+  }
+}
+
+async function viewCleaningPhoto(bookingId, slot) {
+  try {
+    const r = await fetch(`${API_BASE}/api/admin/cleaning/${bookingId}/${slot}`, {
+      headers: ADMIN_TOKEN ? {'Authorization': 'Bearer ' + ADMIN_TOKEN} : {}
+    });
+    if (!r.ok) throw new Error('Не найдено');
+    const blob = await r.blob();
+    window.open(URL.createObjectURL(blob), '_blank');
+  } catch(e) {
+    showToast('Фото не найдено: ' + e.message, 'err');
+  }
 }
 
 async function downloadSignedPdf(docType) {

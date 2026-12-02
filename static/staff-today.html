@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Сегодня — уборка</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0A0A0A; color: #F0E6C8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { padding: 12px 12px 80px; min-height: 100vh; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 16px; border-bottom: 1px solid #1E1E1E; margin-bottom: 16px; }
+  .topbar h1 { font-size: 20px; margin: 0; font-weight: 500; letter-spacing: 0.02em; color: #F0E6C8; }
+  .topbar .date { font-size: 12px; color: #A89060; margin-top: 4px; }
+  .btn-logout { background: transparent; color: #A89060; border: 1px solid #1E1E1E; padding: 8px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .btn-logout:active { background: #141414; }
+
+  .status { text-align: center; padding: 40px 20px; color: #A89060; font-size: 14px; }
+  .status.error { color: #f87171; }
+
+  .card { background: #141414; border: 1px solid #1E1E1E; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+  .card.done { border-color: rgba(74, 222, 128, 0.3); background: linear-gradient(180deg, #141414 0%, rgba(74, 222, 128, 0.03) 100%); }
+
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .card-kind { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: #D4A017; }
+  .card-kind.checkout { color: #D4A017; }
+  .card-kind.checkin { color: #4ade80; }
+  .card-kind.both { color: #60a5fa; }
+  .card-time { font-size: 24px; font-weight: 600; color: #F0E6C8; }
+  .card-meta { font-size: 13px; color: #A89060; margin-top: 4px; line-height: 1.5; }
+  .card-meta strong { color: #F0E6C8; font-weight: 500; }
+
+  .cleaning-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid #1E1E1E; }
+  .cleaning-status { display: flex; gap: 8px; align-items: center; font-size: 13px; margin-bottom: 10px; line-height: 1.5; }
+  .cleaning-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #5A4A30; flex-shrink: 0; }
+  .cleaning-status .dot.started { background: #D4A017; }
+  .cleaning-status .dot.finished { background: #4ade80; }
+  .cleaning-status .label { color: #A89060; }
+  .cleaning-status .value { color: #F0E6C8; font-weight: 500; }
+
+  .btn-clean { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.15s; }
+  .btn-clean:active { opacity: 0.7; }
+  .btn-clean:disabled { opacity: 0.5; cursor: default; }
+  .btn-clean.start { background: #D4A017; color: #0A0A0A; }
+  .btn-clean.finish { background: #2D6A4F; color: #FAF6EE; }
+  .btn-clean .icon { font-size: 20px; }
+
+  .photo-link { display: inline-block; margin-left: 6px; color: #D4A017; font-size: 12px; text-decoration: underline; cursor: pointer; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #D4A017; color: #0A0A0A; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 1000; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; }
+  .toast.error { background: #c0392b; color: #fff; }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(0,0,0,0.2); border-top-color: #0A0A0A; border-radius: 50%; animation: spin 0.6s linear infinite; }
+  .btn-clean.finish .spinner { border-top-color: #FAF6EE; border-color: rgba(255,255,255,0.2); border-top-color: #FAF6EE; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Сегодня</h1>
+    <div class="date" id="todayDate">—</div>
+  </div>
+  <button class="btn-logout" onclick="logout()">Выйти</button>
+</div>
+
+<div id="content"><div class="status">Загрузка...</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ КОНФИГ ============
+var API_BASE = location.origin;
+var TOKEN = localStorage.getItem('gorodskaya-pauza_token') || null;
+
+// Если токена нет — выкидываем на админку (там перенаправит на логин)
+if (!TOKEN) { location.href = '/static/admin.html'; }
+
+// ============ УТИЛИТЫ ============
+function el(id) { return document.getElementById(id); }
+
+function showToast(msg, type) {
+  var t = el('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type === 'error' ? ' error' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function() { t.className = 'toast'; }, 3000);
+}
+
+function logout() {
+  localStorage.removeItem('gorodskaya-pauza_token');
+  location.href = '/static/admin.html';
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function fmtTime(isoStr) {
+  if (!isoStr) return '';
+  // Время приходит как "2026-12-02 14:35:00" (без T, без пояса, локальное для сервера)
+  // Просто вырезаем HH:MM
+  var m = String(isoStr).match(/\s(\d{2}:\d{2})/);
+  return m ? m[1] : isoStr;
+}
+
+// ============ API ============
+function authHeaders() {
+  return { 'Authorization': 'Bearer ' + TOKEN };
+}
+
+async function apiGet(url) {
+  var r = await fetch(API_BASE + url, { headers: authHeaders(), signal: AbortSignal.timeout(10000) });
+  if (r.status === 401) { logout(); throw new Error('401'); }
+  if (!r.ok) {
+    var detail = '';
+    try { detail = (await r.json()).detail; } catch(e) {}
+    throw new Error(detail || ('HTTP ' + r.status));
+  }
+  return r.json();
+}
+
+async function apiUpload(url, file) {
+  var fd = new FormData();
+  fd.append('file', file, file.name || 'photo.jpg');
+  var r = await fetch(API_BASE + url, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: fd,
+    signal: AbortSignal.timeout(60000)   // 60 сек — загрузка фото с телефона
+  });
+  if (r.status === 401) { logout(); throw new Error('401'); }
+  if (!r.ok) {
+    var detail = '';
+    try { detail = (await r.json()).detail; } catch(e) {}
+    throw new Error(detail || ('HTTP ' + r.status));
+  }
+  return r.json();
+}
+
+// ============ СЖАТИЕ ФОТО ============
+// Уменьшаем до 1200px по длинной стороне, JPEG 0.8 — чтобы фото с телефона не прилетало 5 МБ
+function compressImage(file) {
+  return new Promise(function(resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var maxDim = 1200;
+        var w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else { w = Math.round(w * maxDim / h); h = maxDim; }
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        canvas.toBlob(function(blob) {
+          if (!blob) { reject(new Error('Не удалось сжать фото')); return; }
+          var compressed = new File([blob], file.name || 'photo.jpg', { type: 'image/jpeg' });
+          resolve(compressed);
+        }, 'image/jpeg', 0.8);
+      };
+      img.onerror = function() { reject(new Error('Не удалось прочитать фото')); };
+      img.src = e.target.result;
+    };
+    reader.onerror = function() { reject(new Error('Не удалось прочитать файл')); };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ============ РЕНДЕР ============
+function renderLoading() {
+  el('content').innerHTML = '<div class="status">Загрузка...</div>';
+}
+
+function renderError(msg) {
+  el('content').innerHTML = '<div class="status error">' + escapeHtml(msg) + '</div>';
+}
+
+function renderEmpty() {
+  el('content').innerHTML = '<div class="status">На сегодня заездов и выездов нет.<br>Хорошего дня!</div>';
+}
+
+function renderItems(items) {
+  if (!items.length) { renderEmpty(); return; }
+  var html = items.map(function(it) {
+    var kindLabel = it.kind === 'checkout' ? 'Выезд' : (it.kind === 'checkin' ? 'Заезд' : 'Заезд и выезд');
+    var kindClass = it.kind;
+    // Время: выезд 12:00, заезд 15:00 — по правилам проживания
+    var timeLabel = it.kind === 'checkout' ? '12:00' : (it.kind === 'checkin' ? '15:00' : '12:00 → 15:00');
+    var guests = it.guests_count || 0;
+    var guestName = it.guest_name || 'Гость';
+    var c = it.cleaning || {};
+    var hasStart = !!c.started_at;
+    var hasFinish = !!c.finished_at;
+
+    var cleaningHtml = '';
+    if (it.kind === 'checkout' || it.kind === 'both') {
+      // Уборка нужна после выезда
+      var statusLines = '';
+      if (hasStart) {
+        statusLines += '<div class="cleaning-status"><span class="dot started"></span><span class="label">Начато:</span><span class="value">' + escapeHtml(fmtTime(c.started_at)) + '</span>';
+        if (c.has_start_photo) statusLines += '<span class="photo-link" onclick="viewPhoto(' + it.booking_id + ',\'start\')">фото</span>';
+        statusLines += '</div>';
+      }
+      if (hasFinish) {
+        statusLines += '<div class="cleaning-status"><span class="dot finished"></span><span class="label">Убрано:</span><span class="value">' + escapeHtml(fmtTime(c.finished_at)) + '</span>';
+        if (c.has_finish_photo) statusLines += '<span class="photo-link" onclick="viewPhoto(' + it.booking_id + ',\'finish\')">фото</span>';
+        statusLines += '</div>';
+      }
+      if (!hasStart && !hasFinish) {
+        statusLines += '<div class="cleaning-status"><span class="dot"></span><span class="label">Уборка не начата</span></div>';
+      }
+
+      var startBtn = '';
+      var finishBtn = '';
+      if (!hasStart) {
+        startBtn = '<button class="btn-clean start" onclick="handleStart(' + it.booking_id + ', this)"><span class="icon">📷</span> Начало уборки</button>';
+      } else if (!hasFinish) {
+        finishBtn = '<button class="btn-clean finish" onclick="handleFinish(' + it.booking_id + ', this)"><span class="icon">📷</span> Окончание уборки</button>';
+      } else {
+        finishBtn = '<div style="text-align:center;padding:12px;color:#4ade80;font-size:14px;">✓ Уборка завершена</div>';
+      }
+
+      cleaningHtml = '<div class="cleaning-block">' + statusLines + startBtn + finishBtn + '</div>';
+    } else {
+      // Только заезд — уборки нет (это до гостя, не после)
+      cleaningHtml = '<div class="cleaning-block"><div class="cleaning-status"><span class="dot"></span><span class="label">Заезд гостя — уборка не требуется</span></div></div>';
+    }
+
+    var cardClass = hasFinish ? 'card done' : 'card';
+
+    return '<div class="' + cardClass + '">' +
+      '<div class="card-head">' +
+        '<div>' +
+          '<div class="card-kind ' + kindClass + '">' + kindLabel + '</div>' +
+          '<div class="card-time">' + timeLabel + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card-meta">' +
+        'Гость: <strong>' + escapeHtml(guestName) + '</strong><br>' +
+        'Гостей: <strong>' + guests + '</strong>' +
+      '</div>' +
+      cleaningHtml +
+    '</div>';
+  }).join('');
+
+  el('content').innerHTML = html;
+}
+
+// ============ ЗАГРУЗКА ============
+async function loadToday() {
+  try {
+    var data = await apiGet('/api/staff/today');
+    el('todayDate').textContent = formatDateRu(data.today);
+    renderItems(data.items || []);
+  } catch(e) {
+    if (e.message === '401') return;
+    renderError('Ошибка загрузки: ' + e.message);
+  }
+}
+
+function formatDateRu(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+// ============ ЗАГРУЗКА ФОТО ЧЕРЕЗ input type=file + capture ============
+// На мобильных откроет камеру (capture="environment" — задняя). На десктопе может
+// показать выбор файла, но камера тоже доступна.
+function pickCamera(callback) {
+  var input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.setAttribute('capture', 'environment');
+  input.style.display = 'none';
+  document.body.appendChild(input);
+  input.addEventListener('change', function() {
+    var file = input.files && input.files[0];
+    document.body.removeChild(input);
+    if (file) callback(file);
+  });
+  input.click();
+}
+
+// ============ ОБРАБОТЧИКИ ============
+async function handleStart(bookingId, btn) {
+  pickCamera(async function(file) {
+    var original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Отправка...';
+    try {
+      var compressed = await compressImage(file);
+      await apiUpload('/api/staff/today/' + bookingId + '/start', compressed);
+      showToast('Начало уборки зафиксировано');
+      await loadToday();
+    } catch(e) {
+      showToast('Ошибка: ' + e.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  });
+}
+
+async function handleFinish(bookingId, btn) {
+  pickCamera(async function(file) {
+    var original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Отправка...';
+    try {
+      var compressed = await compressImage(file);
+      await apiUpload('/api/staff/today/' + bookingId + '/finish', compressed);
+      showToast('Уборка завершена');
+      await loadToday();
+    } catch(e) {
+      showToast('Ошибка: ' + e.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  });
+}
+
+async function viewPhoto(bookingId, slot) {
+  try {
+    var r = await fetch(API_BASE + '/api/admin/cleaning/' + bookingId + '/' + slot, {
+      headers: authHeaders()
+    });
+    if (!r.ok) throw new Error('Фото не найдено');
+    var blob = await r.blob();
+    var url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+  } catch(e) {
+    showToast('Не удалось открыть фото: ' + e.message, 'error');
+  }
+}
+
+// ============ СТАРТ ============
+loadToday();
+// Автообновление раз в минуту — если горничная свернула вкладку и вернулась
+setInterval(function() { if (!document.hidden) loadToday(); }, 60000);
+</script>
+</body>
+</html>

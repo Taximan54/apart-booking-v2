@@ -110,9 +110,8 @@ const DEMO_BOOKINGS = [
   { id:'AUR-M3N4O5', guest_name:'Ольга Новикова', guest_phone:'+7 905 678-90-12', guest_email:'olga@gmail.com', check_in:'2026-05-20', check_out:'2026-05-23', nights:3, total_price:10500, payment_method:'card', status:'confirmed', guests_count:2, notes:'' },
 ];
 
-// Заблокированные администратором даты — теперь считаются из реального
-// списка броней (allBookings, status === 'blocked'), а не из localStorage
-// браузера. См. blockedRealSet().
+// Заблокированные администратором даты — считаются из реального
+// списка броней (allBookings, status === 'blocked'), а не из localStorage.
 function blockedRealSet() {
   const s = new Set();
   (allBookings || []).filter(b => b.status === 'blocked').forEach(b => {
@@ -149,8 +148,6 @@ function hasPermission(perm) {
 
 // Скрывает пункты меню, к которым у сотрудника нет доступа.
 // Для владельца показывает всё (owner === true).
-// ВАЖНО: для горничной (только право today) пунктов меню не останется,
-// кроме «Выйти» — это нормально, экран «Сегодня» будет отдельной страницей.
 function applyPermissions() {
   if (!window.CP_ME) return;
   const menuMap = {
@@ -194,6 +191,16 @@ function applyPermissions() {
   });
 }
 
+// Проверяет: это «только горничная» (все права ⊆ today / today.guest_name)?
+// Таких сотрудников после входа перенаправляем на отдельную страницу /staff/today.
+function isMaidOnly() {
+  if (isOwner()) return false;
+  if (!window.CP_ME) return false;
+  const perms = window.CP_ME.permissions || [];
+  if (perms.length === 0) return false;
+  return perms.every(p => p === 'today' || p === 'today.guest_name');
+}
+
 // ============================================================
 // INIT
 // ============================================================
@@ -205,6 +212,13 @@ async function initAdmin() {
   try {
     await loadMe();
   } catch(e) {
+    return;
+  }
+
+  // Если это горничная (только today) — редирект на отдельную страницу /staff/today.
+  // Иначе показываем обычную админку (владелец, менеджер, гибридные роли).
+  if (isMaidOnly()) {
+    location.href = '/staff/today';
     return;
   }
 
@@ -246,8 +260,7 @@ async function initAdmin() {
 }
 
 // Автообновление броней/дашборда в фоне — чтобы новые брони с сайта появлялись
-// без ручного обновления страницы. Не трогает открытые модалки/формы, просто
-// обновляет список и статистику. Пропускает тик, если вкладка неактивна.
+// без ручного обновления страницы. Не трогает открытые модалки/формы.
 let _autoRefreshTimer = null;
 function startAutoRefresh() {
   if (_autoRefreshTimer) return;
@@ -338,7 +351,7 @@ async function apiPost(path, data, extraHeaders) {
   return r.json();
 }
 
-// Запросы PUT и DELETE с понятным текстом ошибки от сервера (например, «Ссылка должна начинаться с http://»)
+// Запросы PUT и DELETE с понятным текстом ошибки от сервера
 async function apiRequest(method, path, data) {
   const r = await fetch(`${API_BASE}${path}`, {
     method,
