@@ -1,6 +1,6 @@
 """API: экран «Сегодня» для горничной, учёт уборки (фото до/после, время)."""
 import os
-from datetime import date
+from datetime import datetime, timezone, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import HTMLResponse, Response
@@ -15,6 +15,7 @@ from core.staff_repo import (
     get_today_bookings,
     init_cleaning_table,
 )
+from core.data_store import get_site_settings_dict
 from core.properties import admin_property_id
 from core.logger import get_logger
 
@@ -29,8 +30,20 @@ except Exception as e:
     logger.warning("Не удалось инициализировать таблицу cleaning: %s", e)
 
 
-def _today_iso() -> str:
-    return date.today().strftime("%Y-%m-%d")
+def _today_for_property(property_id: int) -> str:
+    """«Сегодня» по часовому поясу объекта из настроек (timezone_offset, по умолчанию +7 Новосибирск).
+
+    ВАЖНО: нельзя использовать date.today() — сервер в UTC, и в Новосибирске
+    полночь наступает на 7 часов раньше, чем на сервере. Из-за этого горничная
+    не видела кнопки уборки в первые 7 часов после полуночи по НСК.
+    """
+    try:
+        settings = get_site_settings_dict(property_id)
+        offset = int(settings.get("timezone_offset", 7))
+    except Exception:
+        offset = 7
+    tz = timezone(timedelta(hours=offset))
+    return datetime.now(tz).strftime("%Y-%m-%d")
 
 
 def _clean_public(c: dict) -> dict:
@@ -60,7 +73,7 @@ async def get_staff_today(
 ):
     """Список задач на сегодня: заезды и выезды. Имя гостя — только с правом today.guest_name."""
     can_see_name = user_has_permission(user, "today.guest_name")
-    today = _today_iso()
+    today = _today_for_property(property_id)
     bookings = get_today_bookings(property_id, today)
     result = []
     for b in bookings:

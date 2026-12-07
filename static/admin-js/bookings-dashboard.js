@@ -219,12 +219,23 @@ function _parseDbTime(isoStr) {
   try { return new Date(String(isoStr).replace(' ', 'T')); } catch(e) { return null; }
 }
 
+// Локальная дата браузера в ISO-формате (YYYY-MM-DD) — без UTC-сдвига.
+// ВАЖНО: не использовать toISOString() — он даёт UTC-дату, и в Новосибирске
+// (UTC+7) после полуночи по НСК это будет вчерашняя дата, из-за чего блок
+// «Уборка» показывал «уборка появится после выезда» вместо данных.
+function _localTodayIso() {
+  const d = new Date();
+  return d.getFullYear() + '-' +
+         String(d.getMonth()+1).padStart(2,'0') + '-' +
+         String(d.getDate()).padStart(2,'0');
+}
+
 async function loadCleaningBlock(b) {
   const valEl = document.getElementById('modalCleaningVal');
   if (!valEl) return;
   // Показываем блок только если это уже прошедший/сегодняшний выезд.
   // Для будущих броней уборки ещё не может быть.
-  const today = new Date().toISOString().slice(0, 10);
+  const today = _localTodayIso();
   if (!b.check_out || b.check_out > today) {
     valEl.textContent = '— (уборка появится после выезда)';
     return;
