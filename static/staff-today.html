@@ -75,7 +75,6 @@
 var API_BASE = location.origin;
 var TOKEN = localStorage.getItem('gorodskaya-pauza_token') || null;
 
-// Если токена нет — выкидываем на админку (там перенаправит на логин)
 if (!TOKEN) { location.href = '/static/admin.html'; }
 
 // ============ УТИЛИТЫ ============
@@ -100,12 +99,17 @@ function escapeHtml(s) {
   });
 }
 
+// Время приходит с сервера в UTC без пояса (например "2026-12-08 18:00:00").
+// Добавляем Z, чтобы распарсить как UTC, и выводим в локальном часовом поясе.
 function fmtTime(isoStr) {
   if (!isoStr) return '';
-  // Время приходит как "2026-12-02 14:35:00" (без T, без пояса, локальное для сервера)
-  // Просто вырезаем HH:MM
-  var m = String(isoStr).match(/\s(\d{2}:\d{2})/);
-  return m ? m[1] : isoStr;
+  try {
+    var d = new Date(String(isoStr).replace(' ', 'T') + 'Z');
+    if (isNaN(d.getTime())) return isoStr;
+    return d.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
+  } catch(e) {
+    return isoStr;
+  }
 }
 
 // ============ API ============
@@ -131,7 +135,7 @@ async function apiUpload(url, file) {
     method: 'POST',
     headers: authHeaders(),
     body: fd,
-    signal: AbortSignal.timeout(60000)   // 60 сек — загрузка фото с телефона
+    signal: AbortSignal.timeout(60000)
   });
   if (r.status === 401) { logout(); throw new Error('401'); }
   if (!r.ok) {
@@ -143,7 +147,6 @@ async function apiUpload(url, file) {
 }
 
 // ============ СЖАТИЕ ФОТО ============
-// Уменьшаем до 1200px по длинной стороне, JPEG 0.8 — чтобы фото с телефона не прилетало 5 МБ
 function compressImage(file) {
   return new Promise(function(resolve, reject) {
     var reader = new FileReader();
@@ -191,7 +194,6 @@ function renderItems(items) {
   var html = items.map(function(it) {
     var kindLabel = it.kind === 'checkout' ? 'Выезд' : (it.kind === 'checkin' ? 'Заезд' : 'Заезд и выезд');
     var kindClass = it.kind;
-    // Время: выезд 12:00, заезд 15:00 — по правилам проживания
     var timeLabel = it.kind === 'checkout' ? '12:00' : (it.kind === 'checkin' ? '15:00' : '12:00 → 15:00');
     var guests = it.guests_count || 0;
     var guestName = it.guest_name || 'Гость';
@@ -201,7 +203,6 @@ function renderItems(items) {
 
     var cleaningHtml = '';
     if (it.kind === 'checkout' || it.kind === 'both') {
-      // Уборка нужна после выезда
       var statusLines = '';
       if (hasStart) {
         statusLines += '<div class="cleaning-status"><span class="dot started"></span><span class="label">Начато:</span><span class="value">' + escapeHtml(fmtTime(c.started_at)) + '</span>';
@@ -229,7 +230,6 @@ function renderItems(items) {
 
       cleaningHtml = '<div class="cleaning-block">' + statusLines + startBtn + finishBtn + '</div>';
     } else {
-      // Только заезд — уборки нет (это до гостя, не после)
       cleaningHtml = '<div class="cleaning-block"><div class="cleaning-status"><span class="dot"></span><span class="label">Заезд гостя — уборка не требуется</span></div></div>';
     }
 
@@ -272,8 +272,6 @@ function formatDateRu(iso) {
 }
 
 // ============ ЗАГРУЗКА ФОТО ЧЕРЕЗ input type=file + capture ============
-// На мобильных откроет камеру (capture="environment" — задняя). На десктопе может
-// показать выбор файла, но камера тоже доступна.
 function pickCamera(callback) {
   var input = document.createElement('input');
   input.type = 'file';
@@ -342,7 +340,6 @@ async function viewPhoto(bookingId, slot) {
 
 // ============ СТАРТ ============
 loadToday();
-// Автообновление раз в минуту — если горничная свернула вкладку и вернулась
 setInterval(function() { if (!document.hidden) loadToday(); }, 60000);
 </script>
 </body>

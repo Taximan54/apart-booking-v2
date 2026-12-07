@@ -208,21 +208,25 @@ function openBookingModal(encoded) {
 }
 
 // ============ Блок «Уборка» в модалке ============
+// Время приходит с сервера в UTC без пояса (например "2026-12-08 18:00:00").
+// Добавляем Z, чтобы распарсить как UTC, и выводим в локальном часовом поясе браузера.
 function _fmtTimeOnly(isoStr) {
   if (!isoStr) return '';
-  const m = String(isoStr).match(/\s(\d{2}:\d{2})/);
-  return m ? m[1] : isoStr;
+  try {
+    const d = new Date(String(isoStr).replace(' ', 'T') + 'Z');
+    if (isNaN(d.getTime())) return isoStr;
+    return d.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
+  } catch(e) {
+    return isoStr;
+  }
 }
 
 function _parseDbTime(isoStr) {
   if (!isoStr) return null;
-  try { return new Date(String(isoStr).replace(' ', 'T')); } catch(e) { return null; }
+  try { return new Date(String(isoStr).replace(' ', 'T') + 'Z'); } catch(e) { return null; }
 }
 
 // Локальная дата браузера в ISO-формате (YYYY-MM-DD) — без UTC-сдвига.
-// ВАЖНО: не использовать toISOString() — он даёт UTC-дату, и в Новосибирске
-// (UTC+7) после полуночи по НСК это будет вчерашняя дата, из-за чего блок
-// «Уборка» показывал «уборка появится после выезда» вместо данных.
 function _localTodayIso() {
   const d = new Date();
   return d.getFullYear() + '-' +
@@ -234,7 +238,6 @@ async function loadCleaningBlock(b) {
   const valEl = document.getElementById('modalCleaningVal');
   if (!valEl) return;
   // Показываем блок только если это уже прошедший/сегодняшний выезд.
-  // Для будущих броней уборки ещё не может быть.
   const today = _localTodayIso();
   if (!b.check_out || b.check_out > today) {
     valEl.textContent = '— (уборка появится после выезда)';
