@@ -34,8 +34,7 @@ def _today_for_property(property_id: int) -> str:
     """«Сегодня» по часовому поясу объекта из настроек (timezone_offset, по умолчанию +7 Новосибирск).
 
     ВАЖНО: нельзя использовать date.today() — сервер в UTC, и в Новосибирске
-    полночь наступает на 7 часов раньше, чем на сервере. Из-за этого горничная
-    не видела кнопки уборки в первые 7 часов после полуночи по НСК.
+    полночь наступает на 7 часов раньше, чем на сервере.
     """
     try:
         settings = get_site_settings_dict(property_id)
@@ -58,11 +57,20 @@ def _clean_public(c: dict) -> dict:
 
 @router.get("/staff/today", response_class=HTMLResponse)
 async def staff_today_page():
-    """Простая страница для горничной. Отдаём static/staff-today.html."""
+    """Простая страница для горничной. Отдаём static/staff-today.html.
+    Заголовки Cache-Control отключают кэш, чтобы телефон всегда подтягивал свежую версию.
+    """
     path = os.path.join("static", "staff-today.html")
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:
-            return HTMLResponse(f.read())
+            return HTMLResponse(
+                f.read(),
+                headers={
+                    "Cache-Control": "no-cache, no-store, must-revalidate",
+                    "Pragma": "no-cache",
+                    "Expires": "0",
+                },
+            )
     return HTMLResponse("<h1>Страница в разработке</h1>", status_code=503)
 
 
