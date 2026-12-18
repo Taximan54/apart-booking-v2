@@ -426,42 +426,43 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
 <script src="/static/buttons.js?v=20261025a" defer></script>
 <script src="/static/premium.js?v=20261031d" defer></script>
 <script src="/static/chat-widget.js?v=20261113a" defer></script>
+<script src="/static/track.js?v=20261117j" defer></script>
 </head>
 <body>
 
 <!-- HEADER -->
 <header id="mainHeader">
-  <div class="logo-box"><a href="#" class="logo">Моя квартира</a><a href="/apartments" class="catalog-link js-catalog-link" style="display:none">Квартиры</a></div>
+  <div class="logo-box"><a href="#" class="logo">Моя квартира</a><a href="/apartments" class="catalog-link js-catalog-link" data-track="catalog" style="display:none">Квартиры</a></div>
   <nav>
     <div class="nav-row">
-      <a href="#gallery" id="navLabel-gallery">Галерея</a>
-      <a href="#amenities" id="navLabel-amenities">Удобства</a>
-      <a href="#location" id="navLabel-location">Расположение</a>
-      <a href="#prices" id="navLabel-prices">Цены</a>
+      <a href="#gallery" id="navLabel-gallery" data-track="nav">Галерея</a>
+      <a href="#amenities" id="navLabel-amenities" data-track="nav">Удобства</a>
+      <a href="#location" id="navLabel-location" data-track="nav">Расположение</a>
+      <a href="#prices" id="navLabel-prices" data-track="nav">Цены</a>
     </div>
     <div class="nav-row">
-      <a href="/static/house_rules.html" id="navLabel-house_rules">Правила проживания</a>
-      <a href="/static/places.html" id="navLabel-places">Куда сходить?</a>
-      <a href="#contacts" id="navLabel-contacts">Контакты</a>
-      <a href="#" id="navLabel-extra" style="display:none"></a>
+      <a href="/static/house_rules.html" id="navLabel-house_rules" data-track="nav">Правила проживания</a>
+      <a href="/static/places.html" id="navLabel-places" data-track="nav">Куда сходить?</a>
+      <a href="#contacts" id="navLabel-contacts" data-track="nav">Контакты</a>
+      <a href="#" id="navLabel-extra" data-track="nav" style="display:none"></a>
     </div>
   </nav>
-  <a href="#booking" class="nav-btn" id="navLabel-booking">Забронировать</a>
-  <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileNav()" aria-label="Меню">
+  <a href="#booking" class="nav-btn" id="navLabel-booking" data-track="booking">Забронировать</a>
+  <button class="hamburger" id="hamburgerBtn" data-track="menu" onclick="toggleMobileNav()" aria-label="Меню">
     <span></span><span></span><span></span>
   </button>
 </header>
 
 <div class="mobile-nav" id="mobileNav">
-  <a href="#gallery" id="navLabel-gallery-m" onclick="closeMobileNav()">Галерея</a>
-  <a href="#amenities" id="navLabel-amenities-m" onclick="closeMobileNav()">Удобства</a>
-  <a href="#location" id="navLabel-location-m" onclick="closeMobileNav()">Расположение</a>
-  <a href="#prices" id="navLabel-prices-m" onclick="closeMobileNav()">Цены</a>
-  <a href="/static/house_rules.html" id="navLabel-house_rules-m" onclick="closeMobileNav()">Правила проживания</a>
-  <a href="/static/places.html" id="navLabel-places-m" onclick="closeMobileNav()">Куда сходить?</a>
-  <a href="#contacts" id="navLabel-contacts-m" onclick="closeMobileNav()">Контакты</a>
-  <a href="#" id="navLabel-extra-m" style="display:none" onclick="closeMobileNav()"></a>
-  <a href="#booking" class="nav-btn" id="navLabel-booking-m" onclick="closeMobileNav()">Забронировать</a>
+  <a href="#gallery" id="navLabel-gallery-m" data-track="nav" onclick="closeMobileNav()">Галерея</a>
+  <a href="#amenities" id="navLabel-amenities-m" data-track="nav" onclick="closeMobileNav()">Удобства</a>
+  <a href="#location" id="navLabel-location-m" data-track="nav" onclick="closeMobileNav()">Расположение</a>
+  <a href="#prices" id="navLabel-prices-m" data-track="nav" onclick="closeMobileNav()">Цены</a>
+  <a href="/static/house_rules.html" id="navLabel-house_rules-m" data-track="nav" onclick="closeMobileNav()">Правила проживания</a>
+  <a href="/static/places.html" id="navLabel-places-m" data-track="nav" onclick="closeMobileNav()">Куда сходить?</a>
+  <a href="#contacts" id="navLabel-contacts-m" data-track="nav" onclick="closeMobileNav()">Контакты</a>
+  <a href="#" id="navLabel-extra-m" data-track="nav" style="display:none" onclick="closeMobileNav()"></a>
+  <a href="#booking" class="nav-btn" id="navLabel-booking-m" data-track="booking" onclick="closeMobileNav()">Забронировать</a>
 </div>
 
 <!-- HERO -->
@@ -476,8 +477,8 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
         <h1 style="color:var(--gold)">Искусство<br><span style="color:var(--gold)">комфортного</span><br>проживания</h1>
         <p class="hero-sub">Апартаменты премиум-класса &nbsp;·&nbsp; Посуточная аренда</p>
         <div class="hero-cta">
-          <a href="#booking" class="btn-gold">Забронировать</a>
-          <a href="#about" class="btn-outline">Узнать больше</a>
+          <a href="#booking" class="btn-gold" data-track="booking">Забронировать</a>
+          <a href="#about" class="btn-outline" data-track="learn_more">Узнать больше</a>
         </div>
       </div>
     </div>
@@ -514,10 +515,10 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox">
-  <button class="lb-close" onclick="closeLB()">✕</button>
-  <button class="lb-nav lb-prev" onclick="lbNav(-1)" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lb-close" data-track="gallery_close" onclick="closeLB()">✕</button>
+  <button class="lb-nav lb-prev" data-track="gallery_nav" onclick="lbNav(-1)" aria-label="Предыдущее фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <img class="lightbox-img" id="lbImg" src="" alt="">
-  <button class="lb-nav lb-next" onclick="lbNav(1)" aria-label="Следующее фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="lb-nav lb-next" data-track="gallery_nav" onclick="lbNav(1)" aria-label="Следующее фото"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="lb-caption" id="lbCaption"></div>
 </div>
 
@@ -619,7 +620,7 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
       </div>
     </div>
     <div style="text-align:center;margin-top:32px">
-      <button type="button" class="btn-outline" id="extrasBtn" aria-expanded="false" aria-controls="extrasBox" onclick="toggleExtras()" style="padding:14px 32px">Дополнительные услуги <span id="extrasArrow">▾</span></button>
+      <button type="button" class="btn-outline" id="extrasBtn" data-track="extras" aria-expanded="false" aria-controls="extrasBox" onclick="toggleExtras()" style="padding:14px 32px">Дополнительные услуги <span id="extrasArrow">▾</span></button>
     </div>
     <div id="extrasBox" style="display:none;max-width:520px;margin:24px auto 0;border:1px solid var(--black-border)">
       <div class="price-card">
@@ -661,9 +662,9 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
       <!-- CALENDAR -->
       <div class="cal-panel">
         <div class="cal-header">
-          <button class="cal-nav" id="prevMonth">‹</button>
+          <button class="cal-nav" id="prevMonth" data-track="calendar_nav">‹</button>
           <div class="cal-month-label" id="calLabel">Загрузка...</div>
-          <button class="cal-nav" id="nextMonth">›</button>
+          <button class="cal-nav" id="nextMonth" data-track="calendar_nav">›</button>
         </div>
         <div class="cal-dow">
           <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
@@ -712,7 +713,7 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
             </div>
             <div id="promoRow" style="display:flex;gap:8px;margin:4px 0">
               <input type="text" id="promoInput" placeholder="Промокод" style="flex:1;background:var(--black-card);border:1px solid var(--black-border);color:var(--text-primary);padding:10px 12px;font-family:'Montserrat',sans-serif;font-size:12px;outline:none;text-transform:uppercase">
-              <button type="button" id="promoBtn" onclick="applyPromoCode()" style="flex:0 0 100px;background:transparent;border:1px solid rgba(201,168,76,.3);color:var(--text-secondary);font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Применить</button>
+              <button type="button" id="promoBtn" data-track="promo" onclick="applyPromoCode()" style="flex:0 0 100px;background:transparent;border:1px solid rgba(201,168,76,.3);color:var(--text-secondary);font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Применить</button>
             </div>
             <div class="pbrow" id="pbPromoMsg" style="display:none;font-size:11px"></div>
             <div class="pbrow" id="pbPromoRow" style="display:none">
@@ -729,7 +730,7 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
             </div>
           </div>
           <div style="margin-top:auto;padding-top:20px">
-            <button class="btn-gold-w" id="toS2" disabled onclick="goS2()">Продолжить</button>
+            <button class="btn-gold-w" id="toS2" data-track="booking_flow" disabled onclick="goS2()">Продолжить</button>
           </div>
         </div>
 
@@ -771,8 +772,8 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
             </label>
           </div>
           <div class="btn-row">
-            <button class="btn-outline-s" onclick="goS1()">Назад</button>
-            <button class="btn-gold-w" style="flex:2" onclick="goToContract()">К договору</button>
+            <button class="btn-outline-s" data-track="booking_flow" onclick="goS1()">Назад</button>
+            <button class="btn-gold-w" style="flex:2" data-track="booking_flow" onclick="goToContract()">К договору</button>
           </div>
         </div>
 
@@ -810,8 +811,8 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
             </label>
           </div>
           <div class="btn-row">
-            <button class="btn-outline-s" onclick="goS2fromContract()">Назад</button>
-            <button class="btn-gold-w" style="flex:2" onclick="goS3fromContract()">Подписать и продолжить</button>
+            <button class="btn-outline-s" data-track="booking_flow" onclick="goS2fromContract()">Назад</button>
+            <button class="btn-gold-w" style="flex:2" data-track="booking_flow" onclick="goS3fromContract()">Подписать и продолжить</button>
           </div>
         </div>
 
@@ -855,8 +856,8 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
           <div id="payStatusBox" style="display:none;padding:16px;border:1px solid;margin-bottom:16px;font-size:12px;line-height:1.7;text-align:center"></div>
 
           <div class="btn-row" id="payBtns">
-            <button class="btn-outline-s" onclick="goS2back()">Назад</button>
-            <button class="btn-gold-w" style="flex:2" id="payBtn" onclick="submitBooking()">Забронировать</button>
+            <button class="btn-outline-s" data-track="booking_flow" onclick="goS2back()">Назад</button>
+            <button class="btn-gold-w" style="flex:2" id="payBtn" data-track="booking_flow" onclick="submitBooking()">Забронировать</button>
           </div>
         </div>
       </div>
@@ -874,33 +875,33 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
       <h2 class="sec-title">Контакты</h2>
     </div>
     <div class="contacts-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;max-width:900px;margin:0 auto">
-      <a id="contactPhone" href="#" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
+      <a id="contactPhone" data-track="contacts" href="#" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
         <div style="font-size:28px;margin-bottom:12px">📞</div>
         <div style="font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">Телефон</div>
         <div id="contactPhoneText" style="font-size:14px;color:var(--text-secondary)">—</div>
       </a>
-      <a id="contactEmail" href="#" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
+      <a id="contactEmail" data-track="contacts" href="#" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
         <div style="font-size:28px;margin-bottom:12px">✉️</div>
         <div style="font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">Email</div>
         <div id="contactEmailText" style="font-size:14px;color:var(--text-secondary)">—</div>
       </a>
-      <a id="contactTelegram" href="#" target="_blank" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
+      <a id="contactTelegram" data-track="contacts" href="#" target="_blank" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
         <div style="font-size:28px;margin-bottom:12px">✈️</div>
         <div style="font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">Telegram</div>
         <div id="contactTelegramText" style="font-size:14px;color:var(--text-secondary)">—</div>
       </a>
-      <a id="contactWhatsapp" href="#" target="_blank" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
+      <a id="contactWhatsapp" data-track="contacts" href="#" target="_blank" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
         <div style="font-size:28px;margin-bottom:12px">💬</div>
         <div style="font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">WhatsApp</div>
         <div id="contactWhatsappText" style="font-size:14px;color:var(--text-secondary)">—</div>
       </a>
-      <a id="contactInstagram" href="#" target="_blank" rel="noopener" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
+      <a id="contactInstagram" data-track="contacts" href="#" target="_blank" rel="noopener" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border);text-decoration:none;transition:border-color .3s" onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--black-border)'">
         <div style="font-size:28px;margin-bottom:12px">📷</div>
         <div style="font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">Instagram</div>
         <div id="contactInstagramText" style="font-size:14px;color:var(--text-secondary)">—</div>
         <div id="contactInstagramNote" style="font-size:9px;color:var(--text-muted);margin-top:12px;line-height:1.5;text-align:center;max-width:200px">Принадлежит компании Meta, признанной в РФ экстремистской организацией и запрещённой</div>
       </a>
-      <div id="contactMax" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border)">
+      <div id="contactMax" data-track="contacts" style="display:none;flex-direction:column;align-items:center;padding:32px 24px;background:transparent;border:1px solid var(--black-border)">
         <div style="font-size:28px;margin-bottom:12px">📨</div>
         <div style="font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;margin-bottom:8px">MAX</div>
         <div id="contactMaxText" style="font-size:14px;color:var(--text-secondary)">—</div>
@@ -916,9 +917,9 @@ footer{padding:60px;border-top:1px solid var(--black-border);display:grid;grid-t
   </div>
   <div class="footer-c">
     <div style="color:var(--gold);font-size:11px;letter-spacing:.2em;margin-bottom:8px">КОНТАКТЫ</div>
-    <div><a id="footerEmail" href="#" style="color:var(--text-muted);text-decoration:none"></a></div>
-    <div><a id="footerPhone" href="tel:+74950000000" style="color:var(--text-muted);text-decoration:none">+7 (495) 000-00-00</a></div>
-    <div><a id="footerTelegram" href="#" style="color:var(--text-muted);text-decoration:none" target="_blank"></a></div>
+    <div><a id="footerEmail" data-track="footer" href="#" style="color:var(--text-muted);text-decoration:none"></a></div>
+    <div><a id="footerPhone" data-track="footer" href="tel:+74950000000" style="color:var(--text-muted);text-decoration:none">+7 (495) 000-00-00</a></div>
+    <div><a id="footerTelegram" data-track="footer" href="#" style="color:var(--text-muted);text-decoration:none" target="_blank"></a></div>
     <div style="margin-top:12px"><a href="/static/privacy.html" style="font-size:10px;color:var(--text-muted);text-decoration:none;letter-spacing:.1em;transition:color .3s" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--text-muted)'">Политика конфиденциальности</a></div>
   </div>
   <div class="footer-r">
@@ -1066,7 +1067,7 @@ async function initHeroCarousel() {
       <div class="hero-lines"></div>
       <div class="hero-content" style="align-self:flex-end;padding-bottom:110px">
         <div class="hero-cta">
-          <a href="/static/discounts.html${PROPERTY_SLUG ? '?property=' + encodeURIComponent(PROPERTY_SLUG) : ''}" class="btn-gold">Подробнее об акции</a>
+          <a href="/static/discounts.html${PROPERTY_SLUG ? '?property=' + encodeURIComponent(PROPERTY_SLUG) : ''}" class="btn-gold" data-track="promo">Подробнее об акции</a>
         </div>
       </div>
     `;
@@ -1150,6 +1151,7 @@ async function initHeroCarousel() {
       b.type = 'button';
       b.className = 'hero-arrow hero-arrow-' + name;
       b.setAttribute('aria-label', label);
+      b.dataset.track = 'hero_nav';
       b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M${path}"/></svg>`;
       b.addEventListener('click', () => step(dir));
       heroSection.appendChild(b);
@@ -1650,7 +1652,7 @@ function loadGallery() {
   galleryImages = PHOTOS.map(p=>p.src);
 
   function makeItem(p, i) {
-    return `<div class="gitem" onclick="openLB(${i})">
+    return `<div class="gitem" data-track="gallery" onclick="openLB(${i})">
       <img src="${p.src}" alt="${p.label}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s">
       <div class="goverlay"></div>
     </div>`;
@@ -1801,6 +1803,7 @@ function renderCal(){
     } else {
       // свободная дата — вешаем клик
       el.dataset.date = dStr;
+      el.dataset.track = 'calendar_day';
       el.addEventListener('click', function(){
         onDay(this.dataset.date);
       });
@@ -2330,8 +2333,8 @@ function goS3fromContract(){
   renderPayTimeoutNote();
   document.getElementById('payStatusBox').style.display='none';
   document.getElementById('payBtns').innerHTML=`
-    <button class="btn-outline-s" onclick="goBackToContract()">Назад</button>
-    <button class="btn-gold-w" style="flex:2" id="payBtn" onclick="submitBooking()">Забронировать</button>
+    <button class="btn-outline-s" data-track="booking_flow" onclick="goBackToContract()">Назад</button>
+    <button class="btn-gold-w" style="flex:2" id="payBtn" data-track="booking_flow" onclick="submitBooking()">Забронировать</button>
   `;
 }
 
@@ -2498,7 +2501,7 @@ function showPaymentStep(bookingRef, prepay){
     <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);letter-spacing:.15em;margin-bottom:8px">${bookingRef}</div>
     <div style="margin-bottom:12px">Укажите этот номер в комментарии к платежу</div>
     ${payTimeoutText('status') ? `<div style="margin-bottom:12px;color:var(--gold)">⏱ ${payTimeoutText('status')}</div>` : ''}
-    <button onclick="clientPaid('${bookingRef}')" class="btn-gold-w" style="margin-top:8px">
+    <button onclick="clientPaid('${bookingRef}')" data-track="payment" class="btn-gold-w" style="margin-top:8px">
       ✓ Я оплатил — жду подтверждения
     </button>
   `;

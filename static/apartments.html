@@ -121,11 +121,12 @@ window.CP_THEME_NO_AUTO = true;
 <link rel="stylesheet" href="/static/buttons.css?v=20261025a">
 <link rel="stylesheet" href="/static/premium-pages.css?v=20261101a">
 <script src="/static/buttons.js?v=20261025a" defer></script>
+<script src="/static/track.js?v=20261117j" defer></script>
 </head>
 <body>
 
 <header>
-  <a href="/apartments" class="logo" id="brand">Апартаменты</a>
+  <a href="/apartments" class="logo" id="brand" data-track="nav">Апартаменты</a>
 </header>
 
 <div class="container">
@@ -138,12 +139,12 @@ window.CP_THEME_NO_AUTO = true;
         <span class="sdiv"></span>
         <span class="shalf" id="sHalfOut"><span class="slabel">Выезд</span><span class="sval ph" id="sValOut">Выберите дату</span></span>
       </button>
-      <button type="button" class="spill go" id="sGo">Найти</button>
-      <button type="button" class="spill reset" id="sReset" hidden>Сбросить</button>
+      <button type="button" class="spill go" id="sGo" data-track="search">Найти</button>
+      <button type="button" class="spill reset" id="sReset" data-track="search_reset" hidden>Сбросить</button>
     </div>
     <div class="cal" id="cal" hidden>
-      <button type="button" class="cal-arrow cal-prev" id="calPrev" aria-label="Предыдущий месяц">‹</button>
-      <button type="button" class="cal-arrow cal-next" id="calNext" aria-label="Следующий месяц">›</button>
+      <button type="button" class="cal-arrow cal-prev" id="calPrev" data-track="calendar_nav" aria-label="Предыдущий месяц">‹</button>
+      <button type="button" class="cal-arrow cal-next" id="calNext" data-track="calendar_nav" aria-label="Следующий месяц">›</button>
       <div class="cal-months" id="calMonths"></div>
       <div class="cal-info" id="calInfo"></div>
     </div>
@@ -196,8 +197,8 @@ function buildSlider(photos, name) {
   }
   if (photos.length > 1) {
     photos.forEach(() => dots.appendChild(el('span')));
-    const prev = el('button', 'arrow prev', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Предыдущее фото');
-    const next = el('button', 'arrow next', '›'); next.type = 'button'; next.setAttribute('aria-label', 'Следующее фото');
+    const prev = el('button', 'arrow prev', '‹'); prev.type = 'button'; prev.setAttribute('aria-label', 'Предыдущее фото'); prev.dataset.track = 'gallery_nav';
+    const next = el('button', 'arrow next', '›'); next.type = 'button'; next.setAttribute('aria-label', 'Следующее фото'); next.dataset.track = 'gallery_nav';
     prev.onclick = () => show(current - 1);
     next.onclick = () => show(current + 1);
     slider.append(prev, next, dots, counter);
@@ -250,11 +251,13 @@ function applyFonts(fonts) {
 function buildCard(item) {
   const card = el('article', 'card');
   card.dataset.id = item.id;
+  card.setAttribute('data-track', 'property_open');
   card.appendChild(buildSlider(item.photos || [], item.name));
   const body = el('div', 'body');
   const h = el('h2', 'name');
   const link = el('a', null, item.name);
   link.href = item.url;
+  link.setAttribute('data-track', 'property_open');
   h.appendChild(link);
   body.appendChild(h);
   if (item.caption) body.appendChild(el('div', 'caption', item.caption));
@@ -272,6 +275,7 @@ function buildCard(item) {
   }
   const btn = el('a', 'btn btn-primary', 'Смотреть апартаменты');
   btn.href = item.url;
+  btn.setAttribute('data-track', 'property_open');
   foot.append(price, btn);
   body.appendChild(foot);
   card.appendChild(body);
@@ -375,6 +379,7 @@ function setupSearch(total, minNights) {
         const s = iso(new Date(y, mo, d));
         const w = el('span', 'dw'), b = el('button', 'dbtn', String(d));
         b.type = 'button'; b.dataset.d = s; b.disabled = s < today;
+        b.dataset.track = 'calendar_day';
         w.appendChild(b); days.appendChild(w); cells.push({ s, w, b });
       }
       month.appendChild(days);

@@ -163,6 +163,7 @@ DEFAULT_SETTINGS = {
     "points_style": "classic",
     "contacts_style": "classic",
     "admin_ui": "classic",
+    "analytics_enabled": True,
     "hero_eyebrow": "Апартаменты в городе",
     "nav_extra_label": "",
     "nav_extra_url": "",

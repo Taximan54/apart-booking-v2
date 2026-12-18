@@ -464,6 +464,9 @@ async function loadSiteSettings() {
     document.getElementById('headerOpacityValue').textContent = selectedHeaderOpacityLevel;
     document.getElementById('headerBlurSlider').value = selectedHeaderBlurLevel;
     document.getElementById('headerBlurValue').textContent = selectedHeaderBlurLevel;
+    // Тумблер «Сбор аналитики» (по умолчанию включён)
+    const anEl = document.getElementById('analyticsEnabledCheck');
+    if (anEl) anEl.checked = s.analytics_enabled !== false;
     renderFontPicker();
     renderBoldToggle();
     renderScalePicker();
@@ -571,6 +574,7 @@ async function saveDesignSettings() {
     const el = document.getElementById(`navLabel-input-${item.key}`);
     collectedNavLabels[item.key] = el ? el.value.trim() : item.def;
   });
+  const anEl = document.getElementById('analyticsEnabledCheck');
   const payload = {
     site_name:     document.getElementById('settingsSiteName').value.trim()     || 'Моя квартира',
     hero_title:    document.getElementById('settingsHeroTitle').value.trim(),
@@ -594,6 +598,7 @@ async function saveDesignSettings() {
     hero_carousel_enabled: selectedHeroCarouselEnabled,
     header_opacity_level: selectedHeaderOpacityLevel,
     header_blur_level: selectedHeaderBlurLevel,
+    analytics_enabled: anEl ? anEl.checked : true,
     ...collectSiteStyles(),
   };
   try {

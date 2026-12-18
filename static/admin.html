@@ -12,16 +12,16 @@ if(localStorage.getItem('adminUiGlobal')==='round')h.classList.add('ui-round');}
 </script>
 <title>Панель управления</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400;500;600&family=PT+Serif:wght@400;700&family=IM+Fell+English&family=Yeseva+One&family=Marck+Script&family=Pacifico&family=Poiret+One&family=Great+Vibes&family=Bad+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/admin.css?v=20261117i">
+<link rel="stylesheet" href="/static/admin.css?v=20261117j">
 <script>window.CP_THEME_NO_AUTO = true;</script>
-<script src="/static/page-theme.js?v=20261101b"></script>
+<script src="/static/page-theme.js?v=20261117j"></script>
 <script>
 // Тема выбранного объекта из прошлого захода — применяем сразу, чтобы админка не мигала цветами по умолчанию
 (function(){try{var id=localStorage.getItem('adminPropertyId')||'1';var c=JSON.parse(localStorage.getItem('adminTheme:'+id)||'null');if(c&&window.CityPauseTheme)window.CityPauseTheme.apply(c.bg,c.color);}catch(e){}})();
 </script>
-<link rel="stylesheet" href="/static/buttons.css?v=20261117i">
-<link rel="stylesheet" href="/static/admin-round.css?v=20261117i">
-<script src="/static/buttons.js?v=20261117i" defer></script>
+<link rel="stylesheet" href="/static/buttons.css?v=20261117j">
+<link rel="stylesheet" href="/static/admin-round.css?v=20261117j">
+<script src="/static/buttons.js?v=20261117j" defer></script>
 </head>
 <body>
 
@@ -101,6 +101,7 @@ if(localStorage.getItem('adminUiGlobal')==='round')h.classList.add('ui-round');}
       <a class="sb-item" id="sbCatalog" onclick="showPanel('catalog',this)"><span class="sb-icon">▦</span>Каталог сайта</a>
       <a class="sb-item" id="sbIntegrations" onclick="showPanel('integrations',this)"><span class="sb-icon">⇄</span>Интеграции</a>
       <a class="sb-item" id="sbChatFaq" onclick="showPanel('chatfaq',this)"><span class="sb-icon">✉</span>Чат-помощник</a>
+      <a class="sb-item" id="sbAnalytics" onclick="showPanel('analytics',this)"><span class="sb-icon">◔</span>Аналитика</a>
       <a class="sb-item" id="sbMonitoring" onclick="showPanel('monitoring',this)"><span class="sb-icon">◉</span>Мониторинг</a>
       <a class="sb-item" onclick="logout()"><span class="sb-icon">⏻</span>Выйти</a>
     </div>
@@ -1173,6 +1174,12 @@ if(localStorage.getItem('adminUiGlobal')==='round')h.classList.add('ui-round');}
               <div id="scalePicker" style="display:flex;gap:8px"></div>
             </div>
           </div>
+          <div class="info-field" style="margin-bottom:16px;border-top:1px solid var(--black-border);padding-top:16px">
+            <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:13px;color:var(--text-secondary);line-height:1.6">
+              <input type="checkbox" id="analyticsEnabledCheck" style="margin-top:4px;accent-color:var(--gold);width:16px;height:16px">
+              <span>Сбор аналитики посещений (визиты, живые визиты, клики по кнопкам). Без персональных данных: не сохраняются IP, cookie, имена. Включает экран «Аналитика» в разделе «Система».</span>
+            </label>
+          </div>
           </div>
           <div data-ss-tab="hero">
           <div class="info-field" style="margin-bottom:16px">
@@ -1581,7 +1588,7 @@ if(localStorage.getItem('adminUiGlobal')==='round')h.classList.add('ui-round');}
     </div>
 
   </div>
-    <!-- CATALOG -->
+      <!-- CATALOG -->
     <div class="panel" id="panel-catalog">
       <div class="card" style="max-width:900px;margin-bottom:24px">
         <div class="card-header"><span class="card-title">Страница «Все апартаменты»</span></div>
@@ -1688,6 +1695,58 @@ if(localStorage.getItem('adminUiGlobal')==='round')h.classList.add('ui-round');}
       </div>
     </div>
 
+    <!-- ANALYTICS -->
+    <div class="panel" id="panel-analytics">
+      <div class="stats-row" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-card-icon">◔</div><div class="stat-card-label">Визиты</div><div class="stat-card-val" id="anVisits">—</div><div class="stat-card-sub">за период</div></div>
+        <div class="stat-card"><div class="stat-card-icon">✦</div><div class="stat-card-label">Живые визиты</div><div class="stat-card-val" id="anAlive">—</div><div class="stat-card-sub">нажимали кнопки/фото</div></div>
+        <div class="stat-card"><div class="stat-card-icon">%</div><div class="stat-card-label">Доля живых</div><div class="stat-card-val" id="anPercent">—</div><div class="stat-card-sub">от всех визитов</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-header">
+          <span class="card-title">По дням</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-ghost btn-sm an-period" data-days="1" onclick="setAnalyticsDays(1)">Сегодня</button>
+            <button type="button" class="btn btn-primary btn-sm an-period" data-days="7" onclick="setAnalyticsDays(7)">7 дней</button>
+            <button type="button" class="btn btn-ghost btn-sm an-period" data-days="30" onclick="setAnalyticsDays(30)">30 дней</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="anChart" style="min-height:180px"></div>
+          <div style="display:flex;gap:20px;margin-top:14px;font-size:10px;color:var(--text-muted);flex-wrap:wrap">
+            <div><span style="display:inline-block;width:10px;height:10px;background:var(--black-border);border-radius:2px;margin-right:6px;vertical-align:middle"></span>Все визиты</div>
+            <div><span style="display:inline-block;width:10px;height:10px;background:var(--gold);border-radius:2px;margin-right:6px;vertical-align:middle"></span>Живые (были клики)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">По объектам</span></div>
+          <div class="card-body" style="padding:0">
+            <table class="tbl">
+              <thead><tr><th>Объект</th><th>Визиты</th><th>Живые</th><th>Доля</th></tr></thead>
+              <tbody id="anByProp"><tr><td colspan="4" style="text-align:center;padding:20px;color:var(--text-muted)">Нет данных</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Что нажимали</span></div>
+          <div class="card-body" style="padding:0">
+            <table class="tbl">
+              <thead><tr><th>Действие</th><th>Кликов</th></tr></thead>
+              <tbody id="anByEvent"><tr><td colspan="2" style="text-align:center;padding:20px;color:var(--text-muted)">Нет данных</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.7;margin-top:20px;padding:12px 16px;background:rgba(201,168,76,.04);border:1px solid rgba(201,168,76,.1)">
+        «Живой визит» — это сессия, в которой гость хотя бы раз нажал на кнопку, открыл фото или перешёл по ссылке. Никакие персональные данные не сохраняются: ни IP-адреса, ни cookies, ни имена. Только счётчики по дням. Сбор аналитики можно отключить в «Настройки сайта → Бренд».
+      </div>
+    </div>
+
     <!-- MONITORING -->
     <div class="panel" id="panel-monitoring">
       <div class="card" style="max-width:900px;margin-bottom:24px">
@@ -1781,23 +1840,24 @@ if(localStorage.getItem('adminUiGlobal')==='round')h.classList.add('ui-round');}
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<script src="/static/admin-js/core.js?v=20261117i"></script>
-<script src="/static/admin-js/theme.js?v=20261117i"></script>
-<script src="/static/admin-js/prices-promo.js?v=20261117i"></script>
-<script src="/static/admin-js/bookings-dashboard.js?v=20261117i"></script>
-<script src="/static/admin-js/ui-contract.js?v=20261117i"></script>
-<script src="/static/admin-js/archive-photos.js?v=20261117i"></script>
-<script src="/static/admin-js/content.js?v=20261117i"></script>
-<script src="/static/admin-js/site-settings.js?v=20261117i"></script>
-<script src="/static/admin-js/properties.js?v=20261117i"></script>
-<script src="/static/admin-js/catalog.js?v=20261117i"></script>
-<script src="/static/admin-js/integrations.js?v=20261117i"></script>
-<script src="/static/admin-js/chat-faq.js?v=20261117i"></script>
-<script src="/static/admin-js/booking-rules.js?v=20261117i"></script>
-<script src="/static/admin-js/monitoring.js?v=20261117i"></script>
-<script src="/static/admin-js/backup-settings.js?v=20261117i"></script>
-<script src="/static/admin-js/setup-checklist.js?v=20261117i"></script>
-<script src="/static/admin-js/staff.js?v=20261117i"></script>
-<script src="/static/admin-js/init.js?v=20261117i"></script>
+<script src="/static/admin-js/core.js?v=20261117j"></script>
+<script src="/static/admin-js/theme.js?v=20261117j"></script>
+<script src="/static/admin-js/prices-promo.js?v=20261117j"></script>
+<script src="/static/admin-js/bookings-dashboard.js?v=20261117j"></script>
+<script src="/static/admin-js/ui-contract.js?v=20261117j"></script>
+<script src="/static/admin-js/archive-photos.js?v=20261117j"></script>
+<script src="/static/admin-js/content.js?v=20261117j"></script>
+<script src="/static/admin-js/site-settings.js?v=20261117j"></script>
+<script src="/static/admin-js/properties.js?v=20261117j"></script>
+<script src="/static/admin-js/catalog.js?v=20261117j"></script>
+<script src="/static/admin-js/integrations.js?v=20261117j"></script>
+<script src="/static/admin-js/chat-faq.js?v=20261117j"></script>
+<script src="/static/admin-js/booking-rules.js?v=20261117j"></script>
+<script src="/static/admin-js/monitoring.js?v=20261117j"></script>
+<script src="/static/admin-js/backup-settings.js?v=20261117j"></script>
+<script src="/static/admin-js/setup-checklist.js?v=20261117j"></script>
+<script src="/static/admin-js/staff.js?v=20261117j"></script>
+<script src="/static/admin-js/analytics.js?v=20261117j"></script>
+<script src="/static/admin-js/init.js?v=20261117j"></script>
 </body>
 </html>

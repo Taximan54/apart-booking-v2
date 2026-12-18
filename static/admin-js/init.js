@@ -32,4 +32,5 @@ if(!ADMIN_TOKEN) {
   document.getElementById('loginPwd').focus();
 } else {
   initAdmin();
+  initAnalytics();   // регистрирует обработчик на пункт меню «Аналитика» (сама загрузка — по клику)
 }
